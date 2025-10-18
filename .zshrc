@@ -16,17 +16,32 @@ DIM='\033[2m'
 BLINK='\033[5m'
 RESET='\033[0m'
 
-# Get system info
-USER=$(whoami)
-HOSTNAME=$(hostname)
-KERNEL=$(uname -r)
-UPTIME=$(uptime -p | sed 's/up //')
-SHELL_NAME=$(basename "$SHELL")
-IP=$(hostname -I | awk '{print $1}')
-PACKAGES=$(pacman -Q 2>/dev/null | wc -l || dpkg -l 2>/dev/null | wc -l || echo "N/A")
-MEMORY=$(free -h | awk '/^Mem:/ {print $3 " / " $2}')
-CPU=$(lscpu | grep "Model name" | cut -d ':' -f2 | xargs)
+# System Information Functions (changed from aliases to functions for proper execution)
+get_user() { whoami; }
+get_hostname() { hostname; }
+get_kernel() { uname -r; }
+get_uptime() { uptime -p | sed "s/up //g"; }
+get_shell_name() { basename "$SHELL"; }
+get_local_ip() { hostname -I | awk '{print $1}'; }
+get_packages() {
+  if command -v dpkg >/dev/null 2>&1; then
+    dpkg -l | grep "^ii" | wc -l
+  else
+    echo "N/A"
+  fi
+}
+get_memory() { free -h | awk "/^Mem:/ {print \$3 \" / \" \$2}"; }
+get_cpu() { lscpu | awk -F: "/Model name/ {print \$2}" | xargs; }
 
+# IP Address Aliases (keep these for manual use)
+alias IPV4='echo "🌐 IPv4 Address: $(ip -4 addr show scope global | awk '\''/inet / {print $2}'\'' | cut -d/ -f1 | head -n 1)"'
+alias IPV6='echo "🌐 IPv6 Address: $(ip -6 addr show scope global | awk '\''/inet6 / {print $2}'\'' | cut -d/ -f1 | head -n 1)"'
+alias ALLIPV4='echo "🌐 All IPv4 Addresses:"; ip -4 addr show scope global | awk '\''/inet / {print "  " $2}'\'' | cut -d/ -f1'
+alias ALLIPV6='echo "🌐 All IPv6 Addresses:"; ip -6 addr show scope global | awk '\''/inet6 / {print "  " $2}'\'' | cut -d/ -f1'
+alias IP='echo "🌐 All IP Addresses:"; echo "IPv4:"; ip -4 addr show scope global | awk '\''/inet / {print "  " $2}'\'' | cut -d/ -f1; echo "IPv6:"; ip -6 addr show scope global | awk '\''/inet6 / {print "  " $2}'\'' | cut -d/ -f1'
+alias LOCALIP='echo "🏠 Local IP: $(hostname -I | awk '\''{print $1}'\'')"'
+alias PUBLICIP='echo "🌍 Public IP: $(curl -s ifconfig.me)"'
+``
 # Typing effect function
 type_text() {
     text="$1"
@@ -38,12 +53,25 @@ type_text() {
     echo
 }
 
+# --- Make Ctrl+Backspace delete the previous word ---
+bindkey '^H' backward-kill-word
+
 # Clear screen
 clear
 
 # Skull ASCII Art with glitch effect
 echo -e "${GREEN}${BOLD}"
 echo -e "${RESET}"
+
+# Get system information
+USER_VAR=$(get_user)
+HOSTNAME_VAR=$(get_hostname)
+LOCAL_IP=$(get_local_ip)
+SHELL_VAR=$(get_shell_name)
+KERNEL_VAR=$(get_kernel)
+UPTIME_VAR=$(get_uptime)
+PACKAGES_VAR=$(get_packages)
+MEMORY_VAR=$(get_memory)
 
 # Glitch effect banner
 echo -e "${RED}${BOLD}    ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓${RESET}"
@@ -56,67 +84,72 @@ echo -e "${GREEN}${BOLD}    ╚═╝     ╚══════╝ ╚═══�
 echo -e "${RED}${BOLD}    ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓${RESET}"
 echo ""
 
+printf "${CYAN}%-13s${RESET}: ${DIM}%-40s${RESET}${RESET}\n" "IP Address" "$LOCAL_IP"
+printf "${CYAN}%-13s${RESET}: ${DIM}%-40s${RESET}${RESET}\n" "Memory" "$MEMORY_VAR"
+
 # Animated loading messages
 echo -e "${DIM}${GREEN}[${RESET}${BLINK}${GREEN}*${RESET}${DIM}${GREEN}]${RESET} ${CYAN}Initializing neural interface...${RESET}"
-sleep 0.3
+sleep 0.1
 echo -e "${DIM}${GREEN}[${RESET}${GREEN}✓${RESET}${DIM}${GREEN}]${RESET} ${GREEN}Connection established${RESET}"
-sleep 0.2
+sleep 0.1
 echo -e "${DIM}${GREEN}[${RESET}${BLINK}${GREEN}*${RESET}${DIM}${GREEN}]${RESET} ${CYAN}Loading encryption keys...${RESET}"
-sleep 0.3
+sleep 0.1
 echo -e "${DIM}${GREEN}[${RESET}${GREEN}✓${RESET}${DIM}${GREEN}]${RESET} ${GREEN}Security protocols activated${RESET}"
-sleep 0.2
+sleep 0.1
 echo -e "${DIM}${GREEN}[${RESET}${BLINK}${GREEN}*${RESET}${DIM}${GREEN}]${RESET} ${CYAN}Bypassing firewall...${RESET}"
-sleep 0.3
+sleep 0.1
 echo -e "${DIM}${GREEN}[${RESET}${GREEN}✓${RESET}${DIM}${GREEN}]${RESET} ${GREEN}Access granted${RESET}"
 echo ""
 
-# System info in hacker style
-echo -e "${RED}${BOLD}    ╔══════════════════════════════════════════════════════════════╗${RESET}"
-echo -e "${RED}${BOLD}    ║${RESET}  ${YELLOW}${BOLD}>>> SYSTEM INFILTRATION REPORT <<<${RESET}                          ${RED}${BOLD}║${RESET}"
-echo -e "${RED}${BOLD}    ╠══════════════════════════════════════════════════════════════╣${RESET}"
-echo -e "${RED}${BOLD}    ║${RESET}  ${DIM}┌─[${RESET}${GREEN}${BOLD}TARGET INFO${RESET}${DIM}]${RESET}                                             ${RED}${BOLD}║${RESET}"
-echo -e "${RED}${BOLD}    ║${RESET}  ${DIM}├──>${RESET} ${CYAN}User ID${RESET}      : ${WHITE}${BOLD}$USER${RESET}                                   ${RED}${BOLD}║${RESET}"
-echo -e "${RED}${BOLD}    ║${RESET}  ${DIM}├──>${RESET} ${CYAN}Hostname${RESET}     : ${WHITE}${BOLD}$HOSTNAME${RESET}                                ${RED}${BOLD}║${RESET}"
-echo -e "${RED}${BOLD}    ║${RESET}  ${DIM}├──>${RESET} ${CYAN}IP Address${RESET}   : ${WHITE}${BOLD}$IP${RESET}                           ${RED}${BOLD}║${RESET}"
-echo -e "${RED}${BOLD}    ║${RESET}  ${DIM}└──>${RESET} ${CYAN}Shell${RESET}        : ${WHITE}${BOLD}$SHELL_NAME${RESET}                                     ${RED}${BOLD}║${RESET}"
-echo -e "${RED}${BOLD}    ║${RESET}                                                              ${RED}${BOLD}║${RESET}"          
-echo -e "${RED}${BOLD}    ║${RESET}  ${DIM}┌─[${RESET}${GREEN}${BOLD}SYSTEM STATUS${RESET}${DIM}]${RESET}                                           ${RED}${BOLD}║${RESET}"
-echo -e "${RED}${BOLD}    ║${RESET}  ${DIM}├──>${RESET} ${CYAN}Kernel${RESET}       : ${WHITE}$KERNEL${RESET}                       ${RED}${BOLD}║${RESET}"
-echo -e "${RED}${BOLD}    ║${RESET}  ${DIM}├──>${RESET} ${CYAN}Uptime${RESET}       : ${WHITE}$UPTIME${RESET}                    ${RED}${BOLD}║${RESET}"
-echo -e "${RED}${BOLD}    ║${RESET}  ${DIM}├──>${RESET} ${CYAN}Packages${RESET}     : ${WHITE}$PACKAGES${RESET}                                       ${RED}${BOLD}║${RESET}"
-echo -e "${RED}${BOLD}    ║${RESET}  ${DIM}└──>${RESET} ${CYAN}Memory${RESET}       : ${WHITE}$MEMORY${RESET}                            ${RED}${BOLD}║${RESET}"
-echo -e "${RED}${BOLD}    ╠══════════════════════════════════════════════════════════════╣${RESET}"
-echo -e "${RED}${BOLD}    ║${RESET}  ${GREEN}${BOLD}[✓]${RESET} ${GREEN}STATUS: ${BOLD}ONLINE${RESET} ${DIM}|${RESET} ${GREEN}SECURE${RESET} ${DIM}|${RESET} ${GREEN}READY FOR COMMANDS${RESET}            ${RED}${BOLD}║${RESET}"
-echo -e "${RED}${BOLD}    ╚══════════════════════════════════════════════════════════════╝${RESET}"
-echo ""
+# # System info in hacker style with proper alignment
+# echo -e "${RED}${BOLD}    ╔══════════════════════════════════════════════════════════════╗${RESET}"
+# echo -e "${RED}${BOLD}    ║${RESET}  ${YELLOW}${BOLD}>>> SYSTEM INFILTRATION REPORT <<<${RESET}                          ${RED}${BOLD}║${RESET}"
+# echo -e "${RED}${BOLD}    ╠══════════════════════════════════════════════════════════════╣${RESET}"
+# echo -e "${RED}${BOLD}    ║${RESET}  ${DIM}┌─[${RESET}${GREEN}${BOLD}TARGET INFO${RESET}${DIM}]${RESET}                                             ${RED}${BOLD}║${RESET}"
+
+# # Properly formatted lines with fixed width
+# printf "${RED}${BOLD}    ║${RESET}  ${DIM}├──>${RESET} ${CYAN}%-13s${RESET}: ${WHITE}${BOLD}%-40s${RESET}${RED}${BOLD}║${RESET}\n" "User ID" "$USER_VAR"
+# printf "${RED}${BOLD}    ║${RESET}  ${DIM}├──>${RESET} ${CYAN}%-13s${RESET}: ${WHITE}${BOLD}%-40s${RESET}${RED}${BOLD}║${RESET}\n" "Hostname" "$HOSTNAME_VAR"
+# printf "${RED}${BOLD}    ║${RESET}  ${DIM}├──>${RESET} ${CYAN}%-13s${RESET}: ${WHITE}${BOLD}%-40s${RESET}${RED}${BOLD}║${RESET}\n" "IP Address" "$LOCAL_IP"
+# printf "${RED}${BOLD}    ║${RESET}  ${DIM}└──>${RESET} ${CYAN}%-13s${RESET}: ${WHITE}${BOLD}%-40s${RESET}${RED}${BOLD}║${RESET}\n" "Shell" "$SHELL_VAR"
+
+# echo -e "${RED}${BOLD}    ║${RESET}                                                              ${RED}${BOLD}║${RESET}"
+# echo -e "${RED}${BOLD}    ║${RESET}  ${DIM}┌─[${RESET}${GREEN}${BOLD}SYSTEM STATUS${RESET}${DIM}]${RESET}                                           ${RED}${BOLD}║${RESET}"
+
+# printf "${RED}${BOLD}    ║${RESET}  ${DIM}├──>${RESET} ${CYAN}%-13s${RESET}: ${WHITE}%-40s${RESET}${RED}${BOLD}║${RESET}\n" "Kernel" "$KERNEL_VAR"
+# printf "${RED}${BOLD}    ║${RESET}  ${DIM}├──>${RESET} ${CYAN}%-13s${RESET}: ${WHITE}%-40s${RESET}${RED}${BOLD}║${RESET}\n" "Uptime" "$UPTIME_VAR"
+# printf "${RED}${BOLD}    ║${RESET}  ${DIM}├──>${RESET} ${CYAN}%-13s${RESET}: ${WHITE}%-40s${RESET}${RED}${BOLD}║${RESET}\n" "Packages" "$PACKAGES_VAR"
+# printf "${RED}${BOLD}    ║${RESET}  ${DIM}└──>${RESET} ${CYAN}%-13s${RESET}: ${WHITE}%-40s${RESET}${RED}${BOLD}║${RESET}\n" "Memory" "$MEMORY_VAR"
+
+# echo -e "${RED}${BOLD}    ╠══════════════════════════════════════════════════════════════╣${RESET}"
+# echo -e "${RED}${BOLD}    ║${RESET}  ${GREEN}${BOLD}[✓]${RESET} ${GREEN}STATUS: ${BOLD}ONLINE${RESET} ${DIM}|${RESET} ${GREEN}SECURE${RESET} ${DIM}|${RESET} ${GREEN}READY FOR COMMANDS${RESET}            ${RED}${BOLD}║${RESET}"
+# echo -e "${RED}${BOLD}    ╚══════════════════════════════════════════════════════════════╝${RESET}"
+# echo ""
 
 # Random hacker quote
-quotes=(
-    "The only truly secure system is one that is powered off."
-    "In a world of locked doors, the man with the key is king."
-    "Hack the planet!"
-    "Access granted. Welcome to the machine."
-    "The quieter you become, the more you are able to hear."
-    "There is no security on this earth. Only opportunity."
-)
-random_quote=${quotes[$RANDOM % ${#quotes[@]}]}
-echo -e "${DIM}${YELLOW}    「${RESET}${YELLOW} $random_quote ${RESET}${DIM}${YELLOW}」${RESET}"
-echo ""
+# quotes=(
+#     "The only truly secure system is one that is powered off."
+#     "In a world of locked doors, the man with the key is king."
+#     "Hack the planet!"
+#     "Access granted. Welcome to the machine."
+#     "The quieter you become, the more you are able to hear."
+#     "There is no security on this earth. Only opportunity."
+# )
+# random_quote=${quotes[$RANDOM % ${#quotes[@]}]}
+# echo -e "${DIM}${YELLOW}    「${RESET}${YELLOW} $random_quote ${RESET}${DIM}${YELLOW}」${RESET}"
+# echo ""
 
-# Blinking prompt indicator
-echo -e "${GREEN}${BOLD}    [${RESET}${BLINK}${RED}●${RESET}${GREEN}${BOLD} ]${RESET} ${WHITE}Awaiting commands...${RESET}"
-echo ""
+# # Blinking prompt indicator
+# echo -e "${GREEN}${BOLD}    [${RESET}${BLINK}${RED}●${RESET}${GREEN}${BOLD}]${RESET} ${WHITE}Awaiting commands...${RESET}"
+# echo ""
 
-
-# Uncomment to disable automatic updates
+# Environment Variables
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 
 export ANDROID_HOME=$HOME/Android/Sdk
 export PATH=$PATH:$ANDROID_HOME/emulator
 export PATH=$PATH:$ANDROID_HOME/platform-tools
-
-# DISABLE_AUTO_UPDATE="true"
 
 # Nvim
 export PATH="$PATH:/opt/nvim-linux-x86_64/bin"
@@ -143,14 +176,11 @@ alias gs='git status'
 alias c='clear'
 alias nd='bun run dev'
 alias gp='git push origin'
+alias raya='code client/client-souvik/ && cd client/client-souvik/'
+alias vim-raya='nvim client/client-souvik/ '
+alias cd-raya='cd client/client-souvik/'
 
-# used to open Client Project in vscode and cd into it
-# alias raya='code client/client-souvik/ && cd client/client-souvik/'
-# alias vim-raya='nvim client/client-souvik/ '
-# alias cd-raya='cd client/client-souvik/'
-
-
-#Tmux aliases here
+# Tmux aliases here
 alias e='exit'
 alias tkill='tmux kill-session -t'
 alias tkill-all='tmux kill-session -a -t '
@@ -163,12 +193,8 @@ export CLICOLOR=1
 
 # Fix PATH if needed
 export PATH="$HOME/bin:/usr/local/bin:$PATH"
-export ANDROID_HOME=$HOME/Android/Sdk
-export PATH=$PATH:$ANDROID_HOME/emulator
-export PATH=$PATH:$ANDROID_HOME/platform-tools
 
 # Load syntax highlighting if installed
-# Make sure this plugin is cloned: ~/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting
 if [[ -r ~/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]]; then
   source ~/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 fi
@@ -178,13 +204,8 @@ if [[ -r ~/.oh-my-zsh/custom/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
   source ~/.oh-my-zsh/custom/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
 fi
 
-
 # bun completions
 [ -s "/home/frost/.bun/_bun" ] && source "/home/frost/.bun/_bun"
-
-# bun
-export BUN_INSTALL="$HOME/.bun"
-export PATH="$BUN_INSTALL/bin:$PATH"
 
 # pnpm
 export PNPM_HOME="/home/frost/.local/share/pnpm"
