@@ -1,3 +1,4 @@
+
 # Path to your oh-my-zsh installation.
 export ZSH="$HOME/.oh-my-zsh"
 
@@ -41,6 +42,13 @@ alias ALLIPV6='echo "🌐 All IPv6 Addresses:"; ip -6 addr show scope global | a
 alias IP='echo "🌐 All IP Addresses:"; echo "IPv4:"; ip -4 addr show scope global | awk '\''/inet / {print "  " $2}'\'' | cut -d/ -f1; echo "IPv6:"; ip -6 addr show scope global | awk '\''/inet6 / {print "  " $2}'\'' | cut -d/ -f1'
 alias LOCALIP='echo "🏠 Local IP: $(hostname -I | awk '\''{print $1}'\'')"'
 alias PUBLICIP='echo "🌍 Public IP: $(curl -s ifconfig.me)"'
+alias GPU='radeontop'
+alias RAM='free -h'
+alias CPU='lscpu'
+alias obsidian='./Downloads/Obsidian-1.12.7.AppImage --no-sandbox'
+alias ubanto='lsb_release -a'
+alias python='python3'
+alias pip='pip3'
 ``
 # Typing effect function
 type_text() {
@@ -176,9 +184,11 @@ alias gs='git status'
 alias c='clear'
 alias nd='bun run dev'
 alias gp='git push origin'
+alias gl='git log'
 alias raya='code client/client-souvik/ && cd client/client-souvik/'
 alias vim-raya='nvim client/client-souvik/ '
 alias cd-raya='cd client/client-souvik/'
+alias pinokio='/opt/Pinokio/pinokio'
 
 # Tmux aliases here
 alias e='exit'
@@ -187,6 +197,7 @@ alias tkill-all='tmux kill-session -a -t '
 alias ta='tmux attach -t'
 alias tl='tmux list-sessions'
 alias tn='tmux new -s'
+alias anaconda='conda activate base && anaconda-navigator'
 
 # Use modern ls with color
 export CLICOLOR=1
@@ -214,3 +225,39 @@ case ":$PATH:" in
   *) export PATH="$PNPM_HOME:$PATH" ;;
 esac
 # pnpm end
+# Created by `pipx` on 2025-10-26 06:17:24
+export PATH="$PATH:/home/frost/.local/bin"
+
+# opencode
+export PATH=/home/frost/.opencode/bin:$PATH
+. "/home/frost/.deno/env"
+
+# Added by LM Studio CLI (lms)
+export PATH="$PATH:/home/frost/.lmstudio/bin"
+# End of LM Studio CLI section
+
+
+# >>> conda initialize >>>
+# !! Contents within this block are managed by 'conda init' !!
+__conda_setup="$('/home/frost/anaconda3/bin/conda' 'shell.zsh' 'hook' 2> /dev/null)"
+if [ $? -eq 0 ]; then
+    eval "$__conda_setup"
+else
+    if [ -f "/home/frost/anaconda3/etc/profile.d/conda.sh" ]; then
+        . "/home/frost/anaconda3/etc/profile.d/conda.sh"
+    else
+        export PATH="/home/frost/anaconda3/bin:$PATH"
+    fi
+fi
+unset __conda_setup
+# <<< conda initialize <<<
+
+
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+
+# Added by Helix CLI installer
+export PATH="$HOME/.local/bin:$PATH"

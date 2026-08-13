@@ -9,6 +9,15 @@ case $- in
 esac
 
 # don't put duplicate lines or lines starting with space in the history.
+
+alias gs='git status'
+alias gp='git push origin'
+alias gc='git commit -m'
+alias gaa='git add --all'
+alias c='clear'
+alias ll='ls -alF'
+alias cursor="$HOME/Apps/Cursor-0.20.1.AppImage --no-sandbox"
+
 # See bash(1) for more options
 HISTCONTROL=ignoreboth
 
@@ -22,6 +31,10 @@ HISTFILESIZE=2000
 # check the window size after each command and, if necessary,
 # update the values of LINES and COLUMNS.
 shopt -s checkwinsize
+
+export ANDROID_HOME=$HOME/Android/Sdk
+export PATH=$PATH:$ANDROID_HOME/emulator
+export PATH=$PATH:$ANDROID_HOME/platform-tools
 
 # If set, the pattern "**" used in a pathname expansion context will
 # match all files and zero or more directories and subdirectories.
@@ -116,26 +129,14 @@ if ! shopt -oq posix; then
   fi
 fi
 
-export NVM_DIR="$HOME/.config/nvm"
+export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
-
-
-export JAVA_HOME="/usr/local/java/jdk-17.0.7"
-#export ANDROID_HOME=/opt/android
-#export PATH=$PATH:$ANDROID_HOME/cmdline-tools/bin
-#export PATH=$PATH:$ANDROID_HOME/tools
-#export PATH=$PATH:$ANDROID_HOME/platform-tools
-#export PATH=$PATH:$ANDROID_HOME/emulator
-
-export ANDROID_SDK_ROOT=/opt/android
-export ANDROID_HOME=$ANDROID_SDK_ROOT
-export PATH=$PATH:$ANDROID_HOME/emulator
-export PATH=$PATH:$ANDROID_HOME/cmdline-tools
-export PATH=$PATH:$ANDROID_HOME/cmdline-tools/bin
-export PATH=$PATH:$ANDROID_HOME/platform-tools
-
-#THIS MUST BE AT THE END OF THE FILE FOR SDKMAN TO WORK!!!
-export SDKMAN_DIR="$HOME/.sdkman"
-[[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"
 . "$HOME/.cargo/env"
+. "/home/frost/.deno/env"
+
+# Added by LM Studio CLI (lms)
+export PATH="$PATH:/home/frost/.lmstudio/bin"
+# End of LM Studio CLI section
+
+export PATH=$PATH:~/.local/bin

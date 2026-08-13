@@ -26,3 +26,9 @@ if [ -d "$HOME/.local/bin" ] ; then
     PATH="$HOME/.local/bin:$PATH"
 fi
 . "$HOME/.cargo/env"
+. "/home/frost/.deno/env"
+
+# Added by LM Studio CLI (lms)
+export PATH="$PATH:/home/frost/.lmstudio/bin"
+# End of LM Studio CLI section
+
